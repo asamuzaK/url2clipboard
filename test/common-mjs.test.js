@@ -468,5 +468,41 @@ describe('common', () => {
       const res = func("file:///foo bar?baz&qux#quux'corge");
       assert.strictEqual(res, 'file:///foo%20bar?baz&amp;qux#quux%27corge');
     });
+
+    it('should get string', () => {
+      const res = func('mailto:foo@example.com?subject=bar&body=baz');
+      assert.strictEqual(
+        res,
+        'mailto:foo@example.com?subject=bar&amp;body=baz'
+      );
+    });
+
+    it('should get string', () => {
+      const res = func('data:text/html,<p class="foo">bar</p>');
+      assert.strictEqual(
+        res,
+        'data:text/html,%3Cp%20class=%22foo%22%3Ebar%3C/p%3E'
+      );
+    });
+
+    it('should get string', () => {
+      const res = func('ssh://git@example.com/foo');
+      assert.strictEqual(res, 'ssh://git@example.com/foo');
+    });
+
+    it('should get string', () => {
+      const res = func('file://example.com/foo');
+      assert.strictEqual(res, 'file://example.com/foo');
+    });
+
+    it('should get string', () => {
+      const res = func('https://foo:bar@example.com/baz');
+      assert.strictEqual(res, 'https://example.com/baz');
+    });
+
+    it('should get string', () => {
+      const res = func('https://example.com//foo/bar');
+      assert.strictEqual(res, 'https://example.com//foo/bar');
+    });
   });
 });
