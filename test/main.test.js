@@ -1335,6 +1335,45 @@ describe('main', () => {
 
     it('should call function', async () => {
       const i = navigator.clipboard.writeText.callCount;
+      const info = {
+        menuItemId: `${COPY_TABS_ALL}${HTML_PLAIN}`
+      };
+      const tab = {
+        id: 1,
+        title: 'foo',
+        url: 'https://example.com/'
+      };
+      browser.tabs.query.resolves([
+        {
+          id: 1,
+          title: 'foo',
+          url: 'https://example.com/'
+        },
+        {
+          id: 2,
+          title: 'bar',
+          url: 'data:text/plain,bar'
+        }
+      ]);
+      mjs.enabledFormats.add(HTML_PLAIN);
+      const res = await func(info, tab);
+      assert.strictEqual(
+        navigator.clipboard.writeText.callCount,
+        i + 1,
+        'called'
+      );
+      assert.deepEqual(
+        navigator.clipboard.writeText.lastCall.args,
+        [
+          '<a href="https://example.com/">foo</a>\n<a href="data:text/plain,bar">bar</a>'
+        ],
+        'text'
+      );
+      assert.strictEqual(res, undefined, 'result');
+    });
+
+    it('should call function', async () => {
+      const i = navigator.clipboard.writeText.callCount;
       const j = browser.tabs.query.callCount;
       const menuItemId = `${COPY_TABS_OTHER}TextURL`;
       const info = {

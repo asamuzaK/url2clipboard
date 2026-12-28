@@ -198,7 +198,7 @@ export const encodeUrlPart = part => {
   }
   const urlPart = part
     .replace(/&(?!amp)/g, '&amp;')
-    .replace(/([\s<>[\]'^`{|}])/g, (m, c) => encodeURIComponent(c))
+    .replace(/([\s"<>[\]'^`{|}])/g, (m, c) => encodeURIComponent(c))
     .replace(/(')/g, (m, c) => escape(c));
   return urlPart || '';
 };
@@ -206,24 +206,26 @@ export const encodeUrlPart = part => {
 /**
  * encode special char in URL
  * @param {string} str - URL string
- * @returns {string|undefined} - encoded URL
+ * @returns {string} - encoded URL
  */
 export const encodeUrlSpecialChar = str => {
   if (!isString(str)) {
     throw new TypeError(`Expected String but got ${getType(str)}.`);
   }
-  let encUrl;
-  const url = new URL(str);
-  const { hash: frag, origin, pathname: path, protocol, search: query } = url;
-  if (protocol === 'about:') {
-    encUrl = url.href;
+  const {
+    hash: frag,
+    href,
+    origin,
+    pathname: path,
+    protocol,
+    search: query
+  } = new URL(str);
+  let base;
+  if (/^(?:https?|ftp):$/.test(protocol)) {
+    base = origin;
   } else {
-    const base = protocol === 'file:' ? `${protocol}//` : origin;
-    const encodedUrl = new URL(
-      `${encodeUrlPart(path)}${encodeUrlPart(query)}${encodeUrlPart(frag)}`,
-      base
-    );
-    encUrl = encodedUrl.href;
+    // origin can be 'null', e.g. mailto:, data:
+    [base] = href.match(/^[^:]+:(?:\/\/[^/?#]*)?/);
   }
-  return encUrl;
+  return `${base}${encodeUrlPart(path)}${encodeUrlPart(query)}${encodeUrlPart(frag)}`;
 };
