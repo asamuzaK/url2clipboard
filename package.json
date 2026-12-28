@@ -26,7 +26,7 @@
     "commander": "^15.1.0",
     "copyfiles-ng": "^2.5.0",
     "css-what": "^8.1.0",
-    "domutils": "^3.2.2",
+    "domutils": "^4.1.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsdoc": "^65.10.4",
